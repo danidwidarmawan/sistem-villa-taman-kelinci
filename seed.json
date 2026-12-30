@@ -99,28 +99,28 @@
         "minPax": 15,
         "maxPax": 20,
         "weekday": 3000000,
-        "friday": 4000000,
+        "friday": 5500000,
         "saturday": 5500000
       },
       {
         "minPax": 21,
         "maxPax": 40,
         "weekday": 4000000,
-        "friday": 5250000,
+        "friday": 8000000,
         "saturday": 8000000
       },
       {
         "minPax": 41,
         "maxPax": 60,
         "weekday": 4750000,
-        "friday": 6000000,
+        "friday": 9250000,
         "saturday": 9250000
       },
       {
         "minPax": 61,
         "maxPax": 80,
         "weekday": 5750000,
-        "friday": 7250000,
+        "friday": 11000000,
         "saturday": 11000000
       }
     ]
@@ -308,9 +308,9 @@
     },
     {
       "id": "WA-12",
-      "title": "Harga & bundle villa + catering 2027",
-      "text": "*Harga Villa Taman Kelinci tahun 2027*\n\nHarga per malam untuk sewa *seluruh villa 12 kamar*:\n*6 kamar keluarga • 2 kamar barak • 4 kamar VIP modern*\nKapasitas ideal *40 orang*, maksimal *80 orang* dengan extra bed.\n\n*15–20 orang*\n- Minggu–Kamis: *Rp3.000.000*\n- Jumat: *Rp4.000.000*\n- Sabtu: *Rp5.500.000*\n\n*21–40 orang*\n- Minggu–Kamis: *Rp4.000.000*\n- Jumat: *Rp5.250.000*\n- Sabtu: *Rp8.000.000*\n\n*41–60 orang*\n- Minggu–Kamis: *Rp4.750.000*\n- Jumat: *Rp6.000.000*\n- Sabtu: *Rp9.250.000*\n\n*61–80 orang*\n- Minggu–Kamis: *Rp5.750.000*\n- Jumat: *Rp7.250.000*\n- Sabtu: *Rp11.000.000*\n\n*Paket Bundle Villa + Catering* (1 malam + 3x makan).\nHarga catering tetap: Hemat 1 Rp80.000/pax, Hemat 2 Rp90.000/pax, Paket A Rp100.000/pax, Paket B Rp115.000/pax, Paket C Rp125.000/pax.\nContoh total urutan Minggu–Kamis/Jumat/Sabtu:\n*20 pax:* H1 Rp4,60/5,60/7,10 jt; H2 Rp4,80/5,80/7,30 jt; A Rp5,00/6,00/7,50 jt; B Rp5,30/6,30/7,80 jt; C Rp5,50/6,50/8,00 jt.\n*40 pax:* H1 Rp7,20/8,45/11,20 jt; H2 Rp7,60/8,85/11,60 jt; A Rp8,00/9,25/12,00 jt; B Rp8,60/9,85/12,60 jt; C Rp9,00/10,25/13,00 jt.\n*60 pax:* H1 Rp9,55/10,80/14,05 jt; H2 Rp10,15/11,40/14,65 jt; A Rp10,75/12,00/15,25 jt; B Rp11,65/12,90/16,15 jt; C Rp12,25/13,50/16,75 jt.\n*80 pax:* H1 Rp12,15/13,65/17,40 jt; H2 Rp12,95/14,45/18,20 jt; A Rp13,75/15,25/19,00 jt; B Rp14,95/16,45/20,20 jt; C Rp15,75/17,25/21,00 jt.\nTotal aktual = tarif villa sesuai kapasitas dan hari + harga catering × jumlah pax.",
-      "note": "Versi 2027: paket 12 kamar dan bundle villa + semua jenis catering. Bundle tidak ditampilkan di poster/PDF price list."
+      "title": "Harga & bundle villa + catering",
+      "text": "💰 *HARGA VILLA*\n🏡 Sewa seluruh villa *12 kamar* per malam.\n\n👥 *15–20 orang*\n• Minggu–Kamis: *Rp3.000.000*\n• Jumat–Sabtu: *Rp5.500.000*\n\n👥 *21–40 orang*\n• Minggu–Kamis: *Rp4.000.000*\n• Jumat–Sabtu: *Rp8.000.000*\n\n👥 *41–60 orang*\n• Minggu–Kamis: *Rp4.750.000*\n• Jumat–Sabtu: *Rp9.250.000*\n\n👥 *61–80 orang*\n• Minggu–Kamis: *Rp5.750.000*\n• Jumat–Sabtu: *Rp11.000.000*\n\n🍽️ *BUNDLE VILLA + CATERING*\n🌙 *1 malam + catering 3x makan*\n\n👨‍🍳 *Pilihan catering:*\n• Hemat 1: *Rp80.000/pax*\n• Hemat 2: *Rp90.000/pax*\n• Paket A: *Rp100.000/pax*\n• Paket B: *Rp115.000/pax*\n• Paket C: *Rp125.000/pax*\n\n🧮 *Total bundle = tarif villa sesuai jumlah tamu dan hari + harga catering × jumlah pax.*",
+      "note": "Harga Jumat sama dengan Sabtu. Bundle dihitung dari tarif villa + catering per pax."
     }
   ],
   "operationalCosts": {

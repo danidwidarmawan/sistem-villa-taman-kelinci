@@ -241,15 +241,26 @@
   }
 
   var DEFAULT_TARIFFS_2027 = [
-    { minPax: 15, maxPax: 20, weekday: 3000000, friday: 4000000, saturday: 5500000 },
-    { minPax: 21, maxPax: 40, weekday: 4000000, friday: 5250000, saturday: 8000000 },
-    { minPax: 41, maxPax: 60, weekday: 4750000, friday: 6000000, saturday: 9250000 },
-    { minPax: 61, maxPax: 80, weekday: 5750000, friday: 7250000, saturday: 11000000 }
+    { minPax: 15, maxPax: 20, weekday: 3000000, friday: 5500000, saturday: 5500000 },
+    { minPax: 21, maxPax: 40, weekday: 4000000, friday: 8000000, saturday: 8000000 },
+    { minPax: 41, maxPax: 60, weekday: 4750000, friday: 9250000, saturday: 9250000 },
+    { minPax: 61, maxPax: 80, weekday: 5750000, friday: 11000000, saturday: 11000000 }
   ];
 
   function tariffs2027(settings) {
     var list = settings && settings.tariffs2027;
-    return Array.isArray(list) && list.length ? list : DEFAULT_TARIFFS_2027;
+    var source = Array.isArray(list) && list.length ? list : DEFAULT_TARIFFS_2027;
+    /* Jumat memakai tarif weekend yang sama dengan Sabtu, termasuk bila
+     * data lama masih menyimpan tarif Jumat terpisah. */
+    return source.map(function (tier) {
+      return {
+        minPax: tier.minPax,
+        maxPax: tier.maxPax,
+        weekday: tier.weekday,
+        friday: tier.saturday,
+        saturday: tier.saturday
+      };
+    });
   }
 
   function tariffTier2027(settings, pax) {
@@ -263,7 +274,7 @@
 
   /* Tarif satu malam pada tanggal `iso` (peak > tarif berlaku).
    * Mulai 1 Jan 2027: satu paket 12 kamar, tarif menurut tier jumlah tamu
-   * dan hari (Minggu-Kamis/Jumat/Sabtu). Sebelumnya tarif 2026 tetap. */
+   * dan hari (Minggu-Kamis/Jumat-Sabtu). Sebelumnya tarif 2026 tetap. */
   function nightRate(iso, settings, pax) {
     var t = (settings && settings.tariffs) || {};
     var peak = peakForNight(iso, settings);

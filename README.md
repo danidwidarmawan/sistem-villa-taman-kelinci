@@ -176,15 +176,13 @@ masih kosong. Catatan: modul Operasional Fase 2 memakai koleksi baru
 `inventoryItems` (koleksi lama `tasks`/`maintenance`/`inventory` tidak
 dipakai dan dibiarkan kosong demi kompatibilitas data lama).
 
-## Harga & bundle 2027 (v1.48.0)
+## Harga & bundle 2027 (v1.49.0)
 
 Mulai malam menginap 1 Januari 2027, saran tarif memakai paket 12 kamar
 menurut tier jumlah tamu (15–20, 21–40, 41–60, 61–80 orang) dan hari
-(Minggu–Kamis, Jumat, Sabtu). Tarif dapat diubah di Pengaturan → Tarif 2027.
-Kamar VIP dan extra bed yang dibutuhkan sudah termasuk sesuai tier.
+(Minggu–Kamis dan Jumat–Sabtu; tarif Jumat sama dengan Sabtu). Tarif dapat diubah di Pengaturan → Tarif 2027.
 
 Form reservasi menghitung bundle villa + catering secara otomatis untuk semua
 jenis catering (Hemat 1, Hemat 2, Paket A, Paket B, Paket C): tarif villa
 sesuai tanggal dan jumlah tamu + harga catering per pax × jumlah pax.
 Pembayaran villa dan catering tetap dicatat ke rekening masing-masing.
-Bundle tidak ditampilkan pada poster/PDF price list.

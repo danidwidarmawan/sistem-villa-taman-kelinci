@@ -21,7 +21,7 @@
     repo: 'sistem-villa-taman-kelinci-data',
     branch: 'main'
   };
-  var APP_VERSION = '1.48.0-harga-bundle-2027';
+  var APP_VERSION = '1.49.0-jumat-weekend';
 
   /* Sinkron Google Calendar satu arah (v1.47.0): hanya BACA kalender
    * (scope calendar.readonly) — reservasi di web app tidak pernah
@@ -3438,8 +3438,7 @@
     var tariff2027Rows = L.tariffs2027(s).map(function (tier, i) {
       return '<tr><td data-label="Kapasitas">' + tier.minPax + '–' + tier.maxPax + ' orang</td>' +
         '<td data-label="Minggu–Kamis"><input type="number" name="tariff2027-' + i + '-weekday" min="0" step="1000" value="' + esc(tier.weekday) + '" /></td>' +
-        '<td data-label="Jumat"><input type="number" name="tariff2027-' + i + '-friday" min="0" step="1000" value="' + esc(tier.friday) + '" /></td>' +
-        '<td data-label="Sabtu"><input type="number" name="tariff2027-' + i + '-saturday" min="0" step="1000" value="' + esc(tier.saturday) + '" /></td></tr>';
+        '<td data-label="Jumat–Sabtu"><input type="number" name="tariff2027-' + i + '-weekend" min="0" step="1000" value="' + esc(tier.saturday) + '" /></td></tr>';
     }).join('');
 
     var roomRows = (state.data.rooms || []).map(function (r) {
@@ -3520,8 +3519,8 @@
       '<label class="field field-grow"><span>Kebijakan reschedule</span><textarea name="reschedulePolicy" rows="2">' + esc(s.reschedulePolicy || '') + '</textarea></label>' +
       '</div>' +
       '<h2 id="set-tarif-2027">Tarif 2027 — paket 12 kamar</h2>' +
-      '<p class="hint">Berlaku untuk malam menginap mulai 1 Januari 2027. Harga ditentukan menurut jumlah tamu dan hari. Kamar VIP serta extra bed yang dibutuhkan sudah termasuk sesuai tier. Bundle villa + catering dihitung otomatis di form reservasi dari tarif ini + harga catering per pax.</p>' +
-      '<div class="table-wrap"><table class="tbl"><thead><tr><th>Kapasitas</th><th>Minggu–Kamis</th><th>Jumat</th><th>Sabtu</th></tr></thead>' +
+      '<p class="hint">Berlaku untuk malam menginap mulai 1 Januari 2027. Harga ditentukan menurut jumlah tamu dan hari. Bundle villa + catering dihitung otomatis di form reservasi dari tarif ini + harga catering per pax.</p>' +
+      '<div class="table-wrap"><table class="tbl"><thead><tr><th>Kapasitas</th><th>Minggu–Kamis</th><th>Jumat–Sabtu</th></tr></thead>' +
       '<tbody>' + tariff2027Rows + '</tbody></table></div>' +
       '<h2 id="set-peak">Periode peak</h2>' +
       '<div id="peak-rows">' + peaks + '</div>' +
@@ -3590,12 +3589,13 @@
       vipOnly: num('vipOnly', s.tariffs.vipOnly)
     };
     s.tariffs2027 = L.tariffs2027(s).map(function (tier, i) {
+      var weekend = num('tariff2027-' + i + '-weekend', tier.saturday);
       return {
         minPax: tier.minPax,
         maxPax: tier.maxPax,
         weekday: num('tariff2027-' + i + '-weekday', tier.weekday),
-        friday: num('tariff2027-' + i + '-friday', tier.friday),
-        saturday: num('tariff2027-' + i + '-saturday', tier.saturday)
+        friday: weekend,
+        saturday: weekend
       };
     });
     s.capacity.idealPax = parseInt(fd.get('idealPax'), 10) || s.capacity.idealPax;
