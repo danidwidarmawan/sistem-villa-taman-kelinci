@@ -53,8 +53,8 @@
     "cancellationPolicy": "Jika pembatalan berasal dari tamu, DP hangus.",
     "reschedulePolicy": "Reschedule maksimal 1x dengan pemberitahuan lebih awal (batas minimal hari belum ditetapkan).",
     "capacity": {
-      "roomsStandard": 8,
-      "idealPax": 30,
+      "roomsStandard": 12,
+      "idealPax": 40,
       "vipRooms": 4,
       "maxPax": 80
     },
@@ -93,14 +93,44 @@
     "address": "Kavling 67, Kampung Cidokom 5, RT. 01/RW. 08, Kopo, Kec. Cisarua, Kabupaten Bogor, Jawa Barat 16750",
     "phone": "0821-1512-0072",
     "email": "villatamankelinci.official@gmail.com",
-    "googleClientId": ""
+    "googleClientId": "",
+    "tariffs2027": [
+      {
+        "minPax": 15,
+        "maxPax": 20,
+        "weekday": 3000000,
+        "friday": 4000000,
+        "saturday": 5500000
+      },
+      {
+        "minPax": 21,
+        "maxPax": 40,
+        "weekday": 4000000,
+        "friday": 5250000,
+        "saturday": 8000000
+      },
+      {
+        "minPax": 41,
+        "maxPax": 60,
+        "weekday": 4750000,
+        "friday": 6000000,
+        "saturday": 9250000
+      },
+      {
+        "minPax": 61,
+        "maxPax": 80,
+        "weekday": 5750000,
+        "friday": 7250000,
+        "saturday": 11000000
+      }
+    ]
   },
   "rooms": [
     {
       "type": "Kamar Keluarga",
       "count": 6,
       "capacityPerUnit": 2,
-      "bedType": "King size",
+      "bedType": "Queen bed",
       "inMainPackage": "Ya",
       "extraCost": "Tidak",
       "note": "Kapasitas normal 2 orang per kamar."
@@ -126,20 +156,20 @@
     {
       "type": "Kamar VIP",
       "count": 4,
-      "capacityPerUnit": null,
-      "bedType": "Belum diberikan",
-      "inMainPackage": "Tidak",
-      "extraCost": 850000,
-      "note": "Jika menyewa villa: Rp850.000/kamar VIP. VIP saja: Rp1.000.000/kamar. Durasi tarif perlu dikonfirmasi."
+      "capacityPerUnit": 2,
+      "bedType": "Queen bed",
+      "inMainPackage": "Ya (mulai 2027)",
+      "extraCost": "Termasuk mulai 2027",
+      "note": "Mulai 2027 empat kamar VIP termasuk paket 12 kamar. Selama 2026 VIP additional Rp400.000/kamar/malam weekday dan Rp500.000/kamar/malam weekend."
     },
     {
       "type": "Extra bed",
       "count": null,
       "capacityPerUnit": null,
       "bedType": "Extra bed",
-      "inMainPackage": "Tidak",
-      "extraCost": 50000,
-      "note": "Rp50.000 per bed; jumlah tersedia dan durasi tarif perlu dikonfirmasi."
+      "inMainPackage": "Termasuk sesuai tier mulai 2027",
+      "extraCost": "Termasuk mulai 2027",
+      "note": "Selama 2026 Rp50.000/bed per masa menginap. Mulai 2027 extra bed yang dibutuhkan termasuk sesuai tier kapasitas."
     }
   ],
   "cateringMenus": [
@@ -275,6 +305,12 @@
       "title": "Permintaan ulasan",
       "text": "Terima kasih sudah menginap di Villa Taman Kelinci, Kak {Nama}. Kami senang menerima masukan tentang pengalaman Kakak. *Jika berkenan, mohon tinggalkan ulasan melalui {Tautan Ulasan}.*",
       "note": "Catat status permintaan ulasan di Tamu & Ulasan."
+    },
+    {
+      "id": "WA-12",
+      "title": "Harga & bundle villa + catering 2027",
+      "text": "*Harga Villa Taman Kelinci tahun 2027*\n\nHarga per malam untuk sewa *seluruh villa 12 kamar*:\n*6 kamar keluarga • 2 kamar barak • 4 kamar VIP modern*\nKapasitas ideal *40 orang*, maksimal *80 orang* dengan extra bed.\n\n*15–20 orang*\n- Minggu–Kamis: *Rp3.000.000*\n- Jumat: *Rp4.000.000*\n- Sabtu: *Rp5.500.000*\n\n*21–40 orang*\n- Minggu–Kamis: *Rp4.000.000*\n- Jumat: *Rp5.250.000*\n- Sabtu: *Rp8.000.000*\n\n*41–60 orang*\n- Minggu–Kamis: *Rp4.750.000*\n- Jumat: *Rp6.000.000*\n- Sabtu: *Rp9.250.000*\n\n*61–80 orang*\n- Minggu–Kamis: *Rp5.750.000*\n- Jumat: *Rp7.250.000*\n- Sabtu: *Rp11.000.000*\n\n*Paket Bundle Villa + Catering* (1 malam + 3x makan).\nHarga catering tetap: Hemat 1 Rp80.000/pax, Hemat 2 Rp90.000/pax, Paket A Rp100.000/pax, Paket B Rp115.000/pax, Paket C Rp125.000/pax.\nContoh total urutan Minggu–Kamis/Jumat/Sabtu:\n*20 pax:* H1 Rp4,60/5,60/7,10 jt; H2 Rp4,80/5,80/7,30 jt; A Rp5,00/6,00/7,50 jt; B Rp5,30/6,30/7,80 jt; C Rp5,50/6,50/8,00 jt.\n*40 pax:* H1 Rp7,20/8,45/11,20 jt; H2 Rp7,60/8,85/11,60 jt; A Rp8,00/9,25/12,00 jt; B Rp8,60/9,85/12,60 jt; C Rp9,00/10,25/13,00 jt.\n*60 pax:* H1 Rp9,55/10,80/14,05 jt; H2 Rp10,15/11,40/14,65 jt; A Rp10,75/12,00/15,25 jt; B Rp11,65/12,90/16,15 jt; C Rp12,25/13,50/16,75 jt.\n*80 pax:* H1 Rp12,15/13,65/17,40 jt; H2 Rp12,95/14,45/18,20 jt; A Rp13,75/15,25/19,00 jt; B Rp14,95/16,45/20,20 jt; C Rp15,75/17,25/21,00 jt.\nTotal aktual = tarif villa sesuai kapasitas dan hari + harga catering × jumlah pax.",
+      "note": "Versi 2027: paket 12 kamar dan bundle villa + semua jenis catering. Bundle tidak ditampilkan di poster/PDF price list."
     }
   ],
   "operationalCosts": {

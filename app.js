@@ -21,7 +21,7 @@
     repo: 'sistem-villa-taman-kelinci-data',
     branch: 'main'
   };
-  var APP_VERSION = '1.47.0-sinkron-google-calendar';
+  var APP_VERSION = '1.48.0-harga-bundle-2027';
 
   /* Sinkron Google Calendar satu arah (v1.47.0): hanya BACA kalender
    * (scope calendar.readonly) — reservasi di web app tidak pernah
@@ -1536,7 +1536,7 @@
     var turnoverEl = $('res-turnover-confirm');
 
     /* Saran tarif */
-    var suggestion = L.suggestedRate(v.checkin, v.checkout, s);
+    var suggestion = L.suggestedRate(v.checkin, v.checkout, s, v.pax);
     if (hintEl) {
       if (suggestion !== null) {
         hintEl.innerHTML = 'Saran: ' + L.fmtRp(suggestion) + '/malam ' +
@@ -1572,7 +1572,9 @@
         ? bdParts.join('<br>') + '<br><strong>Total biaya tambahan: ' + L.fmtRp(bd.total) + '</strong>' +
           ' — diisi otomatis di bawah ini; bisa diubah bila ada biaya tambahan lain.' +
           (bd.extraBedCost > 0 ? '<br>Porsi extra bed dicatat terpisah sebagai Pendapatan Extra Bed (' + esc(accountLabel('katering')) + ').' : '')
-        : 'Tidak ada extra bed / kamar VIP. Isi bila ada biaya tambahan lain.';
+        : (v.checkin && v.checkin >= '2027-01-01'
+          ? 'Mulai 2027 kamar VIP dan extra bed yang dibutuhkan sudah termasuk paket 12 kamar sesuai tier kapasitas.'
+          : 'Tidak ada extra bed / kamar VIP. Isi bila ada biaya tambahan lain.');
     }
     if (!v.id && !state.extraCostTouched && bd.total > 0) {
       var extraInput = $('rf-extra-cost');
@@ -1596,6 +1598,13 @@
           '<div><span>Harga/pax</span><strong>' + L.fmtRp(katCalc.pricePerPax) + '</strong></div>' +
           '<div><span>' + L.fmtNum(katCalc.pax) + ' pax × ' + L.fmtRp(katCalc.pricePerPax) + '</span><strong>' + L.fmtRp(katCalc.total) + '</strong></div>' +
           '<div><span>Total katering</span><strong>' + L.fmtRp(katCalc.total) + '</strong></div>' +
+          (function () {
+            var bundle = L.bundleCalc(s, v.checkin, v.checkout, v.pax, v.cateringPackage, v.cateringMeals || 'Full', katPax);
+            return bundle.nights > 0
+              ? '<div><span>Total bundle villa + catering</span><strong>' + L.fmtRp(bundle.total) + '</strong></div>' +
+                '<p class="hint">Bundle dihitung dari tarif villa sesuai tanggal &amp; jumlah tamu + harga catering × pax. Pembayaran villa dan catering tetap dicatat ke rekening masing-masing.</p>'
+              : '';
+          })() +
           '<div><span>Perkiraan honor juru masak (Irma + Nyai)</span><strong>' + L.fmtRp(labor.total) + '</strong></div>' +
           '<p class="hint">Ditagih terpisah ke ' + esc(accountLabel('katering')) + ' — tidak masuk Total booking &amp; DP. Honor juru masak dibayar dari ' + esc(accountLabel('villa')) + '.</p>';
       } else {
@@ -3426,6 +3435,13 @@
         '<td data-label="Paket lengkap"><input type="number" name="cat-' + i + '-full" min="0" step="1000" value="' + esc(c.priceFull) + '" /></td></tr>';
     }).join('');
 
+    var tariff2027Rows = L.tariffs2027(s).map(function (tier, i) {
+      return '<tr><td data-label="Kapasitas">' + tier.minPax + '–' + tier.maxPax + ' orang</td>' +
+        '<td data-label="Minggu–Kamis"><input type="number" name="tariff2027-' + i + '-weekday" min="0" step="1000" value="' + esc(tier.weekday) + '" /></td>' +
+        '<td data-label="Jumat"><input type="number" name="tariff2027-' + i + '-friday" min="0" step="1000" value="' + esc(tier.friday) + '" /></td>' +
+        '<td data-label="Sabtu"><input type="number" name="tariff2027-' + i + '-saturday" min="0" step="1000" value="' + esc(tier.saturday) + '" /></td></tr>';
+    }).join('');
+
     var roomRows = (state.data.rooms || []).map(function (r) {
       return '<tr><td data-label="Jenis">' + esc(r.type) + '</td>' +
         '<td data-label="Jumlah">' + (r.count === null || r.count === undefined ? '—' : r.count) + '</td>' +
@@ -3503,6 +3519,10 @@
       '<label class="field field-grow"><span>Kebijakan pembatalan</span><textarea name="cancellationPolicy" rows="2">' + esc(s.cancellationPolicy || '') + '</textarea></label>' +
       '<label class="field field-grow"><span>Kebijakan reschedule</span><textarea name="reschedulePolicy" rows="2">' + esc(s.reschedulePolicy || '') + '</textarea></label>' +
       '</div>' +
+      '<h2 id="set-tarif-2027">Tarif 2027 — paket 12 kamar</h2>' +
+      '<p class="hint">Berlaku untuk malam menginap mulai 1 Januari 2027. Harga ditentukan menurut jumlah tamu dan hari. Kamar VIP serta extra bed yang dibutuhkan sudah termasuk sesuai tier. Bundle villa + catering dihitung otomatis di form reservasi dari tarif ini + harga catering per pax.</p>' +
+      '<div class="table-wrap"><table class="tbl"><thead><tr><th>Kapasitas</th><th>Minggu–Kamis</th><th>Jumat</th><th>Sabtu</th></tr></thead>' +
+      '<tbody>' + tariff2027Rows + '</tbody></table></div>' +
       '<h2 id="set-peak">Periode peak</h2>' +
       '<div id="peak-rows">' + peaks + '</div>' +
       '<p class="hint">' + esc(s.peakNote || '') + '</p>' +
@@ -3569,6 +3589,15 @@
       vipWithVilla: num('vipWithVilla', s.tariffs.vipWithVilla),
       vipOnly: num('vipOnly', s.tariffs.vipOnly)
     };
+    s.tariffs2027 = L.tariffs2027(s).map(function (tier, i) {
+      return {
+        minPax: tier.minPax,
+        maxPax: tier.maxPax,
+        weekday: num('tariff2027-' + i + '-weekday', tier.weekday),
+        friday: num('tariff2027-' + i + '-friday', tier.friday),
+        saturday: num('tariff2027-' + i + '-saturday', tier.saturday)
+      };
+    });
     s.capacity.idealPax = parseInt(fd.get('idealPax'), 10) || s.capacity.idealPax;
     s.capacity.maxPax = parseInt(fd.get('maxPax'), 10) || s.capacity.maxPax;
     s.dpPct = Math.min(100, Math.max(0, num('dpPct', (s.dpPct || 0) * 100))) / 100;

@@ -240,17 +240,45 @@
     return null;
   }
 
-  /* Tarif satu malam pada tanggal `iso` (peak > weekend/weekday). */
-  function nightRate(iso, settings) {
+  var DEFAULT_TARIFFS_2027 = [
+    { minPax: 15, maxPax: 20, weekday: 3000000, friday: 4000000, saturday: 5500000 },
+    { minPax: 21, maxPax: 40, weekday: 4000000, friday: 5250000, saturday: 8000000 },
+    { minPax: 41, maxPax: 60, weekday: 4750000, friday: 6000000, saturday: 9250000 },
+    { minPax: 61, maxPax: 80, weekday: 5750000, friday: 7250000, saturday: 11000000 }
+  ];
+
+  function tariffs2027(settings) {
+    var list = settings && settings.tariffs2027;
+    return Array.isArray(list) && list.length ? list : DEFAULT_TARIFFS_2027;
+  }
+
+  function tariffTier2027(settings, pax) {
+    var n = parseInt(pax, 10) || 40; /* tanpa pax: kapasitas ideal */
+    var list = tariffs2027(settings);
+    for (var i = 0; i < list.length; i++) {
+      if (n <= (+list[i].maxPax || 0)) { return list[i]; }
+    }
+    return list[list.length - 1];
+  }
+
+  /* Tarif satu malam pada tanggal `iso` (peak > tarif berlaku).
+   * Mulai 1 Jan 2027: satu paket 12 kamar, tarif menurut tier jumlah tamu
+   * dan hari (Minggu-Kamis/Jumat/Sabtu). Sebelumnya tarif 2026 tetap. */
+  function nightRate(iso, settings, pax) {
     var t = (settings && settings.tariffs) || {};
     var peak = peakForNight(iso, settings);
     if (peak) { return +peak.rate || 0; }
     var d = parseISO(iso);
     if (!d) { return 0; }
+    if (iso >= '2027-01-01') {
+      var tier = tariffTier2027(settings, pax);
+      if (d.getDay() === 6) { return +tier.saturday || 0; }
+      if (d.getDay() === 5) { return +tier.friday || 0; }
+      return +tier.weekday || 0;
+    }
     var weekend = (settings && settings.weekendNights) || [5, 6];
     var isWeekend = weekend.indexOf(d.getDay()) !== -1;
     if (isWeekend) {
-      /* Tarif weekend sebelum 2026 berbeda (Rp10jt). */
       if (d.getFullYear() < 2026 && t.weekendPre2026) { return +t.weekendPre2026 || 0; }
       return +t.weekend2026 || 0;
     }
@@ -261,12 +289,12 @@
    * terdekat — input tarif di form memakai step 1000, jadi saran pecahan
    * (mis. 6.833.333 untuk campuran weekend/weekday) ditolak browser dan
    * menghambat penyimpanan. Selisih pembulatan maks Rp500/malam. */
-  function suggestedRate(checkin, checkout, settings) {
+  function suggestedRate(checkin, checkout, settings, pax) {
     var n = nightsBetween(checkin, checkout);
     if (!n || n <= 0) { return null; }
     var sum = 0;
     for (var i = 0; i < n; i++) {
-      sum += nightRate(addDaysISO(checkin, i), settings);
+      sum += nightRate(addDaysISO(checkin, i), settings, pax);
     }
     return Math.round(sum / n / 1000) * 1000;
   }
@@ -361,6 +389,9 @@
     var nights = nightsBetween(r.checkin, r.checkout);
     if (typeof r.extraBedCost === 'number' && typeof r.vipCost === 'number') {
       return { extraBedCost: r.extraBedCost, vipCost: r.vipCost, total: r.extraBedCost + r.vipCost, nights: nights };
+    }
+    if (r.checkin && r.checkin >= '2027-01-01') {
+      return { extraBedCost: 0, vipCost: 0, total: 0, nights: nights };
     }
     var t = (settings && settings.tariffs) || {};
     var beds = Math.max(0, parseInt(r.extraBeds, 10) || 0);
@@ -1430,6 +1461,26 @@
     return { pricePerPax: price, pax: n, total: price * n };
   }
 
+  /* Bundle villa + catering: tarif villa menurut tanggal/tier tamu ditambah
+   * harga catering per pax x pax. Untuk contoh 1 malam + Full (3x makan),
+   * hasil sama dengan tabel bundle 2027; meals lain mengikuti harga parsial. */
+  function bundleCalc(settings, checkin, checkout, pax, cateringPackage, meals, cateringPax) {
+    var nights = nightsBetween(checkin, checkout);
+    var villaRate = nights > 0 ? suggestedRate(checkin, checkout, settings, pax) : null;
+    var villaTotal = villaRate === null ? 0 : villaRate * nights;
+    var katPax = cateringPax !== '' && cateringPax !== null && cateringPax !== undefined && +cateringPax > 0 ? +cateringPax : (+pax || 0);
+    var catering = cateringPackage ? cateringOrderCalc(settings, cateringPackage, meals || 'Full', katPax) : { pricePerPax: 0, pax: 0, total: 0 };
+    return {
+      nights: nights,
+      villaRatePerNight: villaRate,
+      villaTotal: villaTotal,
+      cateringPricePerPax: catering.pricePerPax,
+      cateringPax: catering.pax,
+      cateringTotal: catering.total,
+      total: villaTotal + catering.total
+    };
+  }
+
   /* Perkiraan honor juru masak per event dari
    * operationalCosts.cateringLaborPerEvent: { items: [{ name, amount }], total }. */
   function cateringLaborEstimate(operationalCosts) {
@@ -1882,6 +1933,9 @@
     forwardOutlook: forwardOutlook,
     cateringPricePerPax: cateringPricePerPax,
     cateringOrderCalc: cateringOrderCalc,
+    bundleCalc: bundleCalc,
+    tariffs2027: tariffs2027,
+    tariffTier2027: tariffTier2027,
     cateringLaborEstimate: cateringLaborEstimate,
     derivedHousekeeping: derivedHousekeeping,
     peakForNight: peakForNight,
