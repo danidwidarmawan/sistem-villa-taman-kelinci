@@ -176,7 +176,7 @@ masih kosong. Catatan: modul Operasional Fase 2 memakai koleksi baru
 `inventoryItems` (koleksi lama `tasks`/`maintenance`/`inventory` tidak
 dipakai dan dibiarkan kosong demi kompatibilitas data lama).
 
-## Harga & bundle 2027 (v1.53.0)
+## Harga & bundle 2027 (v1.54.0)
 
 Mulai malam menginap 1 Januari 2027, saran tarif memakai paket 12 kamar
 menurut tier jumlah tamu (15–20, 21–40, 41–60, 61–80 orang) dan hari
