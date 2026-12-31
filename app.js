@@ -21,7 +21,7 @@
     repo: 'sistem-villa-taman-kelinci-data',
     branch: 'main'
   };
-  var APP_VERSION = '1.52.0-auto-reply-kami';
+  var APP_VERSION = '1.53.0-minggu-pagi-weekend';
 
   /* Sinkron Google Calendar satu arah (v1.47.0): hanya BACA kalender
    * (scope calendar.readonly) — reservasi di web app tidak pernah
@@ -1413,7 +1413,7 @@
       '<label class="field"><span>Check-out *</span><input type="date" name="checkout" value="' + esc(v.checkout) + '" required /></label>' +
       '</div>' +
       '<div class="form-row">' +
-      '<label class="field"><span>Jam check-in disepakati</span><input type="time" name="agreedCheckinTime" value="' + esc(v.agreedCheckinTime) + '" /><span class="hint">Standar 14.00. Di bawah itu = early check-in.</span></label>' +
+      '<label class="field"><span>Jam check-in disepakati</span><input type="time" name="agreedCheckinTime" value="' + esc(v.agreedCheckinTime) + '" /><span class="hint">Standar 14.00. Check-in Minggu sebelum 14.00 memakai tarif weekend.</span></label>' +
       '<label class="field"><span>Promo early check-in</span><select name="promoEarlyCheckin">' + optList(['Ya', 'Tidak'], v.promoEarlyCheckin) + '</select></label>' +
       '<label class="field"><span>Konfirmasi H-1</span><input type="datetime-local" name="h1Confirmation" value="' + esc(v.h1Confirmation) + '" /><span class="hint">Kapan early check-in dikonfirmasi final ke tamu.</span></label>' +
       '</div>' +
@@ -1536,7 +1536,7 @@
     var turnoverEl = $('res-turnover-confirm');
 
     /* Saran tarif */
-    var suggestion = L.suggestedRate(v.checkin, v.checkout, s, v.pax);
+    var suggestion = L.suggestedRate(v.checkin, v.checkout, s, v.pax, v.agreedCheckinTime);
     if (hintEl) {
       if (suggestion !== null) {
         hintEl.innerHTML = 'Saran: ' + L.fmtRp(suggestion) + '/malam ' +
@@ -1599,7 +1599,7 @@
           '<div><span>' + L.fmtNum(katCalc.pax) + ' pax × ' + L.fmtRp(katCalc.pricePerPax) + '</span><strong>' + L.fmtRp(katCalc.total) + '</strong></div>' +
           '<div><span>Total katering</span><strong>' + L.fmtRp(katCalc.total) + '</strong></div>' +
           (function () {
-            var bundle = L.bundleCalc(s, v.checkin, v.checkout, v.pax, v.cateringPackage, v.cateringMeals || 'Full', katPax);
+            var bundle = L.bundleCalc(s, v.checkin, v.checkout, v.pax, v.cateringPackage, v.cateringMeals || 'Full', katPax, v.agreedCheckinTime);
             return bundle.nights > 0
               ? '<div><span>Total bundle villa + catering</span><strong>' + L.fmtRp(bundle.total) + '</strong></div>' +
                 '<p class="hint">Bundle dihitung dari tarif villa sesuai tanggal &amp; jumlah tamu + harga catering × pax. Pembayaran villa dan catering tetap dicatat ke rekening masing-masing.</p>'

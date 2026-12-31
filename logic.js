@@ -275,7 +275,7 @@
   /* Tarif satu malam pada tanggal `iso` (peak > tarif berlaku).
    * Mulai 1 Jan 2027: satu paket 12 kamar, tarif menurut tier jumlah tamu
    * dan hari (Minggu-Kamis/Jumat-Sabtu). Sebelumnya tarif 2026 tetap. */
-  function nightRate(iso, settings, pax) {
+  function nightRate(iso, settings, pax, checkinTime) {
     var t = (settings && settings.tariffs) || {};
     var peak = peakForNight(iso, settings);
     if (peak) { return +peak.rate || 0; }
@@ -285,10 +285,14 @@
       var tier = tariffTier2027(settings, pax);
       if (d.getDay() === 6) { return +tier.saturday || 0; }
       if (d.getDay() === 5) { return +tier.friday || 0; }
+      /* Check-in Minggu sebelum 14.00 memakai tarif weekend; mulai 14.00
+       * memakai tarif Minggu-Kamis. Jam hanya diteruskan untuk malam pertama. */
+      if (d.getDay() === 0 && checkinTime && checkinTime < '14:00') { return +tier.saturday || 0; }
       return +tier.weekday || 0;
     }
     var weekend = (settings && settings.weekendNights) || [5, 6];
-    var isWeekend = weekend.indexOf(d.getDay()) !== -1;
+    var isWeekend = weekend.indexOf(d.getDay()) !== -1 ||
+      (d.getDay() === 0 && checkinTime && checkinTime < '14:00');
     if (isWeekend) {
       if (d.getFullYear() < 2026 && t.weekendPre2026) { return +t.weekendPre2026 || 0; }
       return +t.weekend2026 || 0;
@@ -300,12 +304,12 @@
    * terdekat — input tarif di form memakai step 1000, jadi saran pecahan
    * (mis. 6.833.333 untuk campuran weekend/weekday) ditolak browser dan
    * menghambat penyimpanan. Selisih pembulatan maks Rp500/malam. */
-  function suggestedRate(checkin, checkout, settings, pax) {
+  function suggestedRate(checkin, checkout, settings, pax, checkinTime) {
     var n = nightsBetween(checkin, checkout);
     if (!n || n <= 0) { return null; }
     var sum = 0;
     for (var i = 0; i < n; i++) {
-      sum += nightRate(addDaysISO(checkin, i), settings, pax);
+      sum += nightRate(addDaysISO(checkin, i), settings, pax, i === 0 ? checkinTime : '');
     }
     return Math.round(sum / n / 1000) * 1000;
   }
@@ -790,11 +794,11 @@
     if (!isISODate(checkin)) { return null; }
     if (!isISODate(checkout)) { checkout = addDaysISO(checkin, 1); }
     if (checkout <= checkin) { return null; }
-    var rate = suggestedRate(checkin, checkout, settings);
-    if (rate === null) { return null; }
     var desc = (ev.description || '').trim();
     var pax = parsePaxText(desc) || parsePaxText(guestName);
     var eta = parseEtaText(desc);
+    var rate = suggestedRate(checkin, checkout, settings, pax, eta);
+    if (rate === null) { return null; }
     var checkinTime = (settings && settings.checkinTime) || '14:00';
     var early = (eta !== '' && eta < checkinTime) || /early\s*check[\s-]*in/i.test(desc);
     var dpMatch = /\bDP\s*(?:Rp\.?\s*)?([\d.,]+)\s*(jt|juta|rb|ribu)?/i.exec(desc);
@@ -1475,9 +1479,9 @@
   /* Bundle villa + catering: tarif villa menurut tanggal/tier tamu ditambah
    * harga catering per pax x pax. Untuk contoh 1 malam + Full (3x makan),
    * hasil sama dengan tabel bundle 2027; meals lain mengikuti harga parsial. */
-  function bundleCalc(settings, checkin, checkout, pax, cateringPackage, meals, cateringPax) {
+  function bundleCalc(settings, checkin, checkout, pax, cateringPackage, meals, cateringPax, checkinTime) {
     var nights = nightsBetween(checkin, checkout);
-    var villaRate = nights > 0 ? suggestedRate(checkin, checkout, settings, pax) : null;
+    var villaRate = nights > 0 ? suggestedRate(checkin, checkout, settings, pax, checkinTime) : null;
     var villaTotal = villaRate === null ? 0 : villaRate * nights;
     var katPax = cateringPax !== '' && cateringPax !== null && cateringPax !== undefined && +cateringPax > 0 ? +cateringPax : (+pax || 0);
     var catering = cateringPackage ? cateringOrderCalc(settings, cateringPackage, meals || 'Full', katPax) : { pricePerPax: 0, pax: 0, total: 0 };
