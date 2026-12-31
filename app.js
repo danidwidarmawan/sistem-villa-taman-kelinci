@@ -21,7 +21,7 @@
     repo: 'sistem-villa-taman-kelinci-data',
     branch: 'main'
   };
-  var APP_VERSION = '1.51.0-auto-reply-kapasitas';
+  var APP_VERSION = '1.52.0-auto-reply-kami';
 
   /* Sinkron Google Calendar satu arah (v1.47.0): hanya BACA kalender
    * (scope calendar.readonly) — reservasi di web app tidak pernah
